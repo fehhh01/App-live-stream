@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stream Leabs Live</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial;
+}
+
+body{
+background:#0f0f0f;
+color:white;
+overflow:hidden;
+}
+
+header{
+height:70px;
+background:#111;
+display:flex;
+align-items:center;
+justify-content:space-between;
+padding:0 15px;
+border-bottom:2px solid red;
+}
+
+.logo{
+font-size:28px;
+font-weight:bold;
+color:red;
+}
+
+.youtube-btn{
+background:red;
+border:none;
+padding:10px 15px;
+border-radius:10px;
+color:white;
+font-weight:bold;
+cursor:pointer;
+}
+
+.main{
+display:flex;
+height:calc(100vh - 70px);
+}
+
+.left{
+width:70%;
+background:black;
+position:relative;
+display:flex;
+justify-content:center;
+align-items:center;
+}
+
+video{
+width:100%;
+height:100%;
+object-fit:cover;
+background:black;
+}
+
+.live-badge{
+position:absolute;
+top:15px;
+left:15px;
+background:red;
+padding:8px 15px;
+border-radius:10px;
+font-weight:bold;
+}
+
+.controls{
+position:absolute;
+bottom:20px;
+display:flex;
+gap:10px;
+}
+
+.controls button{
+padding:12px 18px;
+border:none;
+border-radius:12px;
+font-weight:bold;
+cursor:pointer;
+}
+
+.start{
+background:red;
+color:white;
+}
+
+.stop{
+background:#333;
+color:white;
+}
+
+.right{
+width:30%;
+background:#1a1a1a;
+display:flex;
+flex-direction:column;
+border-left:2px solid red;
+}
+
+.stream-info{
+padding:15px;
+border-bottom:1px solid #333;
+overflow:auto;
+}
+
+.stream-info input,
+.stream-info textarea{
+width:100%;
+margin-top:10px;
+padding:12px;
+border:none;
+border-radius:10px;
+background:#2a2a2a;
+color:white;
+}
+
+.stream-info label{
+margin-top:10px;
+display:block;
+}
+
+.chat{
+flex:1;
+overflow-y:auto;
+padding:10px;
+display:flex;
+flex-direction:column;
+gap:10px;
+}
+
+.msg{
+background:#2b2b2b;
+padding:10px;
+border-radius:10px;
+animation:fade .3s;
+}
+
+.msg span{
+color:#00aaff;
+font-weight:bold;
+}
+
+.chat-input{
+display:flex;
+padding:10px;
+gap:10px;
+border-top:1px solid #333;
+}
+
+.chat-input input{
+flex:1;
+padding:12px;
+border:none;
+border-radius:10px;
+background:#2a2a2a;
+color:white;
+}
+
+.chat-input button{
+padding:12px;
+background:red;
+border:none;
+border-radius:10px;
+color:white;
+font-weight:bold;
+cursor:pointer;
+}
+
+.cover-preview{
+width:100%;
+height:140px;
+background:#222;
+margin-top:10px;
+border-radius:10px;
+overflow:hidden;
+display:flex;
+align-items:center;
+justify-content:center;
+}
+
+.cover-preview img{
+width:100%;
+height:100%;
+object-fit:cover;
+}
+
+@keyframes fade{
+from{
+opacity:0;
+transform:translateY(10px);
+}
+to{
+opacity:1;
+transform:translateY(0);
+}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">STREAM LEABS LIVE</div>
+
+<button class="youtube-btn" onclick="loginYoutube()">
+Conectar YouTube
+</button>
+</header>
+
+<div class="main">
+
+<div class="left">
+
+<div class="live-badge">
+🔴 AO VIVO
+</div>
+
+<video id="video" autoplay playsinline muted></video>
+
+<div class="controls">
+<button class="start" onclick="startLive()">Iniciar Live</button>
+<button class="stop" onclick="stopLive()">Parar</button>
+</div>
+
+</div>
+
+<div class="right">
+
+<div class="stream-info">
+
+<h2>Configuração da Live</h2>
+
+<input type="text" id="titulo" placeholder="Título da live">
+
+<textarea id="descricao" rows="4" placeholder="Descrição da live"></textarea>
+
+<label>Adicionar capa</label>
+<input type="file" id="capa" accept="image/*">
+
+<div class="cover-preview" id="preview">
+SEM CAPA
+</div>
+
+</div>
+
+<div class="chat" id="chat">
+
+<div class="msg">
+<span>Sistema:</span>
+Chat da live iniciado
+</div>
+
+</div>
+
+<div class="chat-input">
+<input type="text" id="mensagem" placeholder="Responder chat...">
+<button onclick="enviarMensagem()">Enviar</button>
+</div>
+
+</div>
+
+</div>
+
+<script>
+let mediaStream;
+
+async function startLive(){
+
+try{
+
+mediaStream = await navigator.mediaDevices.getDisplayMedia({
+video:true,
+audio:true
+});
+
+document.getElementById("video").srcObject = mediaStream;
+
+alert("Transmissão da tela iniciada!");
+
+}catch(e){
+
+alert("Erro ao iniciar transmissão: " + e);
+
+}
+
+}
+
+function stopLive(){
+
+if(mediaStream){
+
+mediaStream.getTracks().forEach(track => track.stop());
+
+document.getElementById("video").srcObject = null;
+
+alert("Live encerrada");
+
+}
+
+}
+
+function enviarMensagem(){
+
+let input = document.getElementById("mensagem");
+
+if(input.value.trim() === "") return;
+
+let chat = document.getElementById("chat");
+
+let div = document.createElement("div");
+
+div.className = "msg";
+
+div.innerHTML = "<span>Você:</span> " + input.value;
+
+chat.appendChild(div);
+
+chat.scrollTop = chat.scrollHeight;
+
+input.value = "";
+
+}
+
+function loginYoutube(){
+
+alert("Aqui conectaria automaticamente com Google/YouTube usando API OAuth.");
+
+window.open("https://accounts.google.com","_blank");
+
+}
+
+document.getElementById("capa").addEventListener("change", function(e){
+
+const file = e.target.files[0];
+
+if(file){
+
+const reader = new FileReader();
+
+reader.onload = function(ev){
+
+document.getElementById("preview").innerHTML =
+'<img src="'+ev.target.result+'">';
+
+}
+
+reader.readAsDataURL(file);
+
+}
+
+});
+
+setInterval(()=>{
+
+let chat = document.getElementById("chat");
+
+let nomes = ["Lucas","Felipe","João","Maria","Carlos"];
+
+let textos = [
+"Salve!",
+"Top essa live",
+"Mostra o jogo",
+"Boa transmissão",
+"🔥🔥🔥"
+];
+
+let div = document.createElement("div");
+
+div.className = "msg";
+
+div.innerHTML =
+"<span>"+nomes[Math.floor(Math.random()*nomes.length)]+":</span> "
++ textos[Math.floor(Math.random()*textos.length)];
+
+chat.appendChild(div);
+
+chat.scrollTop = chat.scrollHeight;
+
+},7000);
+
+</script>
+
+</body>
+</html>
